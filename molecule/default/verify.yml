@@ -2,8 +2,30 @@
 - name: Verify
   hosts: all
   become: true
-  gather_facts: false
+  gather_facts: true
 
   tasks:
     - name: Check if connection still works
       ansible.builtin.ping:
+
+    - name: Check if the kernel has a module directory
+      ansible.builtin.stat:
+        path: "/lib/modules/{{ ansible_facts['kernel'] }}"
+      register: modprobe_verify_kernel
+
+    - name: Read the persistent module configuration
+      ansible.builtin.slurp:
+        src: /etc/modules-load.d/overlay.conf
+      register: modprobe_verify_conf
+      when:
+        - modprobe_verify_kernel.stat.exists
+        - ansible_facts['service_mgr'] == "systemd"
+
+    - name: Test if the module is loaded on boot
+      ansible.builtin.assert:
+        that:
+          - "'overlay' in modprobe_verify_conf.content | b64decode"
+        quiet: true
+      when:
+        - modprobe_verify_kernel.stat.exists
+        - ansible_facts['service_mgr'] == "systemd"

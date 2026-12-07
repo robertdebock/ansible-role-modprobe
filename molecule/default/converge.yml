@@ -15,3 +15,5 @@
       # Some CI kernels (the GitLab shared runners) have no /lib/modules, loading a module is impossible there.
       # GitHub Actions has them, so the role is still tested for real there.
       modprobe_modules: "{{ ['overlay'] if modprobe_kernel_modules.stat.exists else [] }}"
+      # Persistence needs systemd, Alpine has none.
+      modprobe_persistent: "{{ 'present' if ansible_facts['service_mgr'] == 'systemd' else 'disabled' }}"

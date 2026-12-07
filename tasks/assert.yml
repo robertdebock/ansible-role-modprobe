@@ -18,3 +18,9 @@
   loop: "{{ modprobe_modules }}"
   when:
     - modprobe_modules is defined
+
+- name: assert | Test modprobe_persistent
+  ansible.builtin.assert:
+    that:
+      - modprobe_persistent in [ "disabled", "present", "absent" ]
+    quiet: true
