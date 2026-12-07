@@ -28,6 +28,8 @@ This example is taken from [`molecule/default/converge.yml`](https://github.com/
       # Some CI kernels (the GitLab shared runners) have no /lib/modules, loading a module is impossible there.
       # GitHub Actions has them, so the role is still tested for real there.
       modprobe_modules: "{{ ['overlay'] if modprobe_kernel_modules.stat.exists else [] }}"
+      # Persistence needs systemd, Alpine has none.
+      modprobe_persistent: "{{ 'present' if ansible_facts['service_mgr'] == 'systemd' else 'disabled' }}"
 ```
 
 The machine needs to be prepared. In CI this is done using [`molecule/default/prepare.yml`](https://github.com/robertdebock/ansible-role-modprobe/blob/master/molecule/default/prepare.yml):
@@ -57,6 +59,10 @@ The default values for the variables are set in [`defaults/main.yml`](https://gi
 # modprobe_modules:
 #   - br_netfilter
 modprobe_modules: []
+
+# Persistency between reboots for configured modules
+# Choices: "disabled" (default), "present", "absent"
+modprobe_persistent: disabled
 ```
 
 ## [Requirements](#requirements)
